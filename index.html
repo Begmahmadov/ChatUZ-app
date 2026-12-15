@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChatUZ</title>
+<style>
+  :root {
+    --bg: #eef3f1;
+    --surface: #ffffff;
+    --ink: #14211d;
+    --muted: #5d6d67;
+    --line: #d5dfdb;
+    --me: #0f6b57;
+    --me-ink: #ffffff;
+    --bot: #ffffff;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1715;
+      --surface: #17221f;
+      --ink: #e6efec;
+      --muted: #8fa19b;
+      --line: #263631;
+      --me: #1d8f75;
+      --bot: #1c2a26;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 720px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-size: 1.15rem; font-weight: 700; }
+  header button {
+    background: none; border: 1px solid var(--line); color: var(--muted);
+    padding: 6px 12px; border-radius: 8px; font: inherit; font-size: .85rem; cursor: pointer;
+  }
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .msg.me {
+    align-self: flex-end;
+    background: var(--me);
+    color: var(--me-ink);
+    border-bottom-right-radius: 4px;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--bot);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.err { border-color: #c0392b; color: #c0392b; }
+  .empty { margin: auto; text-align: center; color: var(--muted); max-width: 28ch; }
+  .typing { color: var(--muted); font-style: italic; }
+  form {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  textarea {
+    flex: 1;
+    resize: none;
+    max-height: 140px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+  #send {
+    background: var(--me); color: var(--me-ink); border: 0;
+    padding: 0 18px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  #send:disabled { opacity: .5; cursor: default; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>ChatUZ</h1>
+    <button type="button" id="clear">Tozalash</button>
+  </header>
+
+  <div id="messages" aria-live="polite">
+    <p class="empty" id="empty">Xabar yozing, suhbat shu yerda boshlanadi.</p>
+  </div>
+
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Xabar yozing..." autocomplete="off"></textarea>
+    <button type="submit" id="send">Yuborish</button>
+  </form>
+</div>
+
+<script>
+  // Server.js dagi chat endpoint manzilini shu yerda o'zgartiring.
+  // Server { "message": "..." } oladi va { "reply": "..." } qaytaradi deb faraz qilingan.
+  const API_URL = "/api/chat";
+
+  const messagesEl = document.getElementById("messages");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const sendBtn = document.getElementById("send");
+  const history = [];
+
+  function addMessage(text, who, extra) {
+    const emptyEl = document.getElementById("empty");
+    if (emptyEl) emptyEl.remove();
+    const div = document.createElement("div");
+    div.className = "msg " + who + (extra ? " " + extra : "");
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return di
